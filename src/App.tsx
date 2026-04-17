@@ -1,69 +1,71 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Menu, X, MapPin, Mail, Clock, Instagram, Linkedin } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { ArrowUpRight, Menu, X, MapPin, Mail, Instagram, Linkedin } from 'lucide-react';
 
-// Components
+// ─── Navbar ──────────────────────────────────────────────────────────────────
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const links = ['About', 'Services', 'Pricing', 'Team', 'Contact'];
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const links = ['Home', 'About', 'Services', 'Pricing', 'Team', 'Contact'];
-
   return (
     <>
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-obsidian/95 backdrop-blur-md border-b border-border-dark py-4' : 'bg-transparent py-6'}`}>
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-          <a href="#" className="flex items-center gap-0.5">
-            <span className="font-serif font-bold text-[28px] text-champagne leading-none">monet</span>
-            <span className="font-serif font-bold text-[28px] text-gold leading-none">iq</span>
+      <nav className={`fixed w-full z-50 transition-all duration-500 ${scrolled ? 'bg-obsidian/95 backdrop-blur-sm border-b border-border-dark' : 'bg-transparent'}`}>
+        <div className="max-w-[1400px] mx-auto px-8 md:px-12 flex justify-between items-center h-16 md:h-20">
+          <a href="#" className="flex items-center gap-0 z-10">
+            <span className="font-serif font-bold text-[26px] text-champagne leading-none">monet</span>
+            <span className="font-serif font-bold text-[26px] text-gold leading-none">iq</span>
           </a>
-          
-          <div className="hidden md:flex items-center gap-8">
+
+          <div className="hidden md:flex items-center gap-10">
             {links.map(link => (
-              <a key={link} href={`#${link.toLowerCase()}`} className="font-heading font-semibold text-[13px] tracking-wider uppercase text-body hover:text-gold transition-colors duration-300">
+              <a key={link} href={`#${link.toLowerCase()}`}
+                className="font-heading text-[11px] tracking-[0.18em] uppercase text-body hover:text-champagne transition-colors duration-200">
                 {link}
               </a>
             ))}
           </div>
 
-          <div className="hidden md:block">
-            <a href="#contact" className="px-6 py-2.5 border border-gold text-gold font-heading font-semibold text-[13px] tracking-wider uppercase hover:bg-gold hover:text-obsidian transition-all duration-300">
-              Book a Free Call
-            </a>
-          </div>
+          <a href="#contact" className="hidden md:inline-flex items-center gap-2 font-heading text-[11px] tracking-[0.18em] uppercase text-gold border border-gold/40 px-5 py-2.5 hover:border-gold hover:bg-gold hover:text-obsidian transition-all duration-300">
+            Book a Call <ArrowUpRight size={12} />
+          </a>
 
-          <button className="md:hidden text-gold" onClick={() => setMobileMenuOpen(true)}>
-            <Menu size={28} />
+          <button className="md:hidden text-champagne" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
+            <Menu size={24} />
           </button>
         </div>
       </nav>
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-[60] bg-obsidian flex flex-col items-center justify-center"
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-obsidian flex flex-col"
           >
-            <button className="absolute top-6 right-6 text-gold" onClick={() => setMobileMenuOpen(false)}>
-              <X size={32} />
-            </button>
-            <div className="flex flex-col items-center gap-8">
-              {links.map(link => (
-                <a key={link} href={`#${link.toLowerCase()}`} onClick={() => setMobileMenuOpen(false)} className="font-serif text-4xl text-champagne hover:text-gold transition-colors">
+            <div className="flex justify-between items-center px-8 h-16 border-b border-border-dark">
+              <span className="font-serif font-bold text-[26px] text-champagne leading-none">monet<span className="text-gold">iq</span></span>
+              <button className="text-champagne" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+                <X size={24} />
+              </button>
+            </div>
+            <div className="flex flex-col pt-16 px-8 gap-6">
+              {links.map((link, i) => (
+                <motion.a
+                  key={link}
+                  href={`#${link.toLowerCase()}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}
+                  className="font-serif text-5xl text-champagne hover:text-gold transition-colors border-b border-border-dark pb-6"
+                >
                   {link}
-                </a>
+                </motion.a>
               ))}
-              <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="mt-8 px-8 py-4 border border-gold text-gold font-heading font-semibold text-sm tracking-wider uppercase">
-                Book a Free Call
-              </a>
             </div>
           </motion.div>
         )}
@@ -72,64 +74,96 @@ const Navbar = () => {
   );
 };
 
+// ─── Hero ─────────────────────────────────────────────────────────────────────
 const Hero = () => {
   return (
-    <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <img src="/images/hero-bg.jpg" alt="Agency background" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-obsidian/70"></div>
+    <section id="home" className="relative h-screen overflow-hidden">
+      {/* Background image — no dark overlay, just subtle vignette */}
+      <div className="absolute inset-0">
+        <img src="/images/hero-bg.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/60 to-obsidian/20"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"></div>
       </div>
-      
-      <div className="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col items-center">
-        <motion.span 
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-          className="text-gold font-heading font-bold text-[12px] tracking-[0.25em] uppercase mb-6 block"
+
+      {/* Top-left label */}
+      <div className="absolute top-28 left-8 md:left-12 z-10">
+        <motion.span
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.8 }}
+          className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold/80 block"
         >
           Digital Agency · Sarajevo
         </motion.span>
-        
-        <motion.h1 
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-          className="text-6xl md:text-[80px] leading-[1.1] mb-6"
+      </div>
+
+      {/* Top-right year */}
+      <div className="absolute top-28 right-8 md:right-12 z-10 hidden md:block">
+        <motion.span
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.8 }}
+          className="font-heading text-[10px] tracking-[0.3em] uppercase text-body"
         >
-          <span className="block">We make</span>
-          <span className="block">brands</span>
-          <span className="block">grow<span className="text-gold">.</span></span>
+          Est. 2024
+        </motion.span>
+      </div>
+
+      {/* Main headline — left-aligned, massive */}
+      <div className="absolute bottom-20 left-8 md:left-12 z-10 max-w-3xl">
+        <motion.h1
+          initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="font-serif text-[clamp(64px,10vw,130px)] leading-[0.95] tracking-[-0.02em] text-champagne"
+        >
+          We make<br />
+          brands<br />
+          <span className="italic text-gold">grow.</span>
         </motion.h1>
-        
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-          className="font-heading font-light text-champagne text-lg md:text-xl tracking-[0.1em] mb-10"
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }}
+          className="flex items-center gap-6 mt-10"
         >
-          Web design · Paid ads · SEO
-        </motion.p>
-        
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
-          className="flex flex-col sm:flex-row gap-4"
-        >
-          <a href="#contact" className="px-8 py-4 bg-gold text-obsidian font-heading font-bold text-[13px] tracking-wider uppercase hover:bg-champagne transition-colors duration-300">
-            Start a Project
+          <a href="#contact"
+            className="inline-flex items-center gap-3 font-heading text-[11px] tracking-[0.2em] uppercase bg-gold text-obsidian px-7 py-4 hover:bg-champagne transition-colors duration-300 font-bold">
+            Start a Project <ArrowUpRight size={13} />
           </a>
-          <a href="#services" className="px-8 py-4 border border-gold text-gold font-heading font-bold text-[13px] tracking-wider uppercase hover:bg-gold hover:text-obsidian transition-all duration-300">
-            View Services
+          <a href="#services" className="font-heading text-[11px] tracking-[0.2em] uppercase text-champagne/70 hover:text-champagne transition-colors">
+            See services →
           </a>
         </motion.div>
+      </div>
+
+      {/* Bottom-right discipline tags */}
+      <div className="absolute bottom-20 right-8 md:right-12 z-10 hidden md:flex flex-col items-end gap-2">
+        {['Web Design', 'Paid Ads', 'SEO'].map((s, i) => (
+          <motion.span
+            key={s}
+            initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.1 + i * 0.1 }}
+            className="font-heading text-[10px] tracking-[0.2em] uppercase text-body"
+          >
+            {s}
+          </motion.span>
+        ))}
       </div>
     </section>
   );
 };
 
+// ─── Marquee ─────────────────────────────────────────────────────────────────
 const Marquee = () => {
+  const items = ['Web Design', 'Meta Ads', 'Google Ads', 'SEO', 'Brand Identity', 'Ad Creatives'];
   return (
-    <div className="bg-panel py-4 border-y border-border-dark overflow-hidden flex whitespace-nowrap">
-      <motion.div 
-        animate={{ x: [0, -1035] }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }}
-        className="flex gap-8 items-center"
+    <div className="border-y border-border-dark overflow-hidden py-3.5 bg-panel">
+      <motion.div
+        animate={{ x: ['0%', '-50%'] }}
+        transition={{ repeat: Infinity, duration: 18, ease: 'linear' }}
+        className="flex gap-0 whitespace-nowrap w-max"
       >
-        {[...Array(4)].map((_, i) => (
-          <span key={i} className="text-gold font-heading font-bold text-sm tracking-[0.2em] uppercase shrink-0">
-            WEB DESIGN · META ADS · GOOGLE ADS · SEO · BRAND IDENTITY · AD CREATIVES · 
+        {[...Array(3)].map((_, ri) => (
+          <span key={ri} className="flex items-center">
+            {items.map((item, i) => (
+              <span key={i} className="flex items-center">
+                <span className="font-heading text-[10px] tracking-[0.25em] uppercase text-body px-6">{item}</span>
+                <span className="text-gold/40 text-xs">·</span>
+              </span>
+            ))}
           </span>
         ))}
       </motion.div>
@@ -137,114 +171,149 @@ const Marquee = () => {
   );
 };
 
+// ─── About ───────────────────────────────────────────────────────────────────
+const FadeIn = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-80px' });
+  return (
+    <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
+
 const About = () => {
   return (
-    <section id="about" className="py-24 md:py-32 px-6 max-w-7xl mx-auto">
-      <div className="grid md:grid-cols-2 gap-16 items-center">
-        <div>
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">About Us</span>
-          <h2 className="text-4xl md:text-5xl leading-tight mb-8">A results-driven agency built for growth.</h2>
-          <div className="space-y-6 text-lg">
-            <p>
-              Based in the heart of Sarajevo, Monetiq is a premium digital agency dedicated to elevating brands across Bosnia, the EU, and the UK. We don't just build websites; we engineer digital experiences that convert.
-            </p>
-            <p>
-              Our approach combines high-end aesthetics with data-driven performance marketing. Whether it's crafting a luxury brand identity or scaling your revenue through targeted Meta and Google Ads, we deliver measurable results.
-            </p>
+    <section id="about" className="py-28 md:py-40 border-b border-border-dark">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12">
+        {/* Section label row */}
+        <div className="flex items-center gap-4 mb-16 md:mb-24">
+          <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">01 — About</span>
+          <div className="h-px flex-1 bg-border-dark max-w-[120px]"></div>
+        </div>
+
+        <div className="grid md:grid-cols-12 gap-12 md:gap-0">
+          {/* Left — big pull quote */}
+          <FadeIn className="md:col-span-5 md:pr-16" delay={0}>
+            <h2 className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05] tracking-[-0.01em] text-champagne">
+              A results-driven studio for brands that need to{' '}
+              <span className="italic text-gold">actually grow.</span>
+            </h2>
+          </FadeIn>
+
+          {/* Right — dense facts + text */}
+          <FadeIn className="md:col-span-7 md:pl-16 md:border-l border-border-dark flex flex-col justify-between gap-10" delay={0.15}>
+            <div className="space-y-5 text-body leading-relaxed">
+              <p>
+                Based in Čengić Vila, Sarajevo — we work with businesses across Bosnia, the EU and the UK.
+                Not a sprawling agency. A tight team that knows what it&apos;s doing.
+              </p>
+              <p>
+                We combine sharp aesthetics with performance marketing that converts. Whether it&apos;s engineering a brand identity or scaling revenue through Meta and Google Ads, we measure everything.
+              </p>
+            </div>
+
+            {/* Inline stat row */}
+            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border-dark">
+              {[
+                { n: '15+', l: 'Projects' },
+                { n: 'EU & UK', l: 'Client markets' },
+                { n: '3', l: 'Core services' },
+              ].map(s => (
+                <div key={s.l}>
+                  <div className="font-serif text-3xl md:text-4xl text-champagne mb-1">{s.n}</div>
+                  <div className="font-heading text-[10px] tracking-widest uppercase text-body">{s.l}</div>
+                </div>
+              ))}
+            </div>
+
+            <a href="#team"
+              className="self-start inline-flex items-center gap-2 font-heading text-[11px] tracking-[0.18em] uppercase text-gold border-b border-gold/30 pb-0.5 hover:border-gold transition-colors">
+              Meet the team <ArrowUpRight size={12} />
+            </a>
+          </FadeIn>
+        </div>
+
+        {/* Full-width image below */}
+        <FadeIn delay={0.3} className="mt-16 md:mt-24">
+          <div className="relative w-full aspect-[21/7] overflow-hidden">
+            <img src="/images/about-team.jpg" alt="Monetiq team at work" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" />
+            <div className="absolute inset-0 bg-obsidian/20"></div>
           </div>
-          <a href="#team" className="inline-block mt-10 px-8 py-4 border border-gold text-gold font-heading font-bold text-[13px] tracking-wider uppercase hover:bg-gold hover:text-obsidian transition-all duration-300">
-            Meet the Team
-          </a>
-        </div>
-        <div className="relative">
-          <div className="absolute -top-4 -right-4 w-full h-full border-t-2 border-r-2 border-gold/30 z-0"></div>
-          <img src="/images/about-team.jpg" alt="Monetiq Team" className="relative z-10 w-full h-auto object-cover rounded-sm" />
-        </div>
+        </FadeIn>
       </div>
     </section>
   );
 };
 
+// ─── Services ─────────────────────────────────────────────────────────────────
 const Services = () => {
   const [services, setServices] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [openId, setOpenId] = useState<number | null>(null);
 
   useEffect(() => {
     fetch('/api/services')
       .then(res => res.json())
-      .then(data => {
-        setServices(data);
-        setLoading(false);
-      });
+      .then(data => setServices(data));
   }, []);
 
+  const fallback = [
+    { id: 1, number: '01', title: 'Web Design & Development', description: 'Custom websites engineered for performance. We build experiences that convert visitors into clients — fast-loading, mobile-first, SEO-ready.' },
+    { id: 2, number: '02', title: 'Meta & Instagram Ads', description: 'Paid social that actually makes money. Creative strategy, audience research, and relentless optimisation across Meta platforms.' },
+    { id: 3, number: '03', title: 'Google Ads & SEO', description: 'Capture intent at the moment it matters. Search ads and organic optimisation that put you in front of buyers, not browsers.' },
+    { id: 4, number: '04', title: 'Brand Identity', description: 'Logo, typography, colour systems, and brand guidelines. The visual language your business deserves.' },
+    { id: 5, number: '05', title: 'Ad Creatives', description: 'Thumb-stopping static and motion ads. Copy, design, and production handled in-house.' },
+  ];
+
+  const list = services.length ? services : fallback;
+
   return (
-    <section id="services" className="py-24 md:py-32 bg-obsidian border-t border-border-dark">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">What We Do</span>
-          <h2 className="text-4xl md:text-5xl">Services Built for Growth</h2>
+    <section id="services" className="py-28 md:py-40 border-b border-border-dark">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12">
+        <div className="flex items-center gap-4 mb-16 md:mb-24">
+          <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">02 — Services</span>
+          <div className="h-px flex-1 bg-border-dark max-w-[120px]"></div>
+          <span className="font-heading text-[10px] tracking-[0.18em] uppercase text-body hidden md:block">Built for growth</span>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center"><div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin"></div></div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service) => (
-              <motion.div 
-                key={service.id}
-                whileHover={{ y: -6 }}
-                className="bg-panel border-l-[3px] border-gold p-8 relative group hover:box-glow transition-all duration-300"
+        <div className="divide-y divide-border-dark">
+          {list.map((service, i) => (
+            <FadeIn key={service.id} delay={i * 0.05}>
+              <button
+                className="w-full text-left py-7 md:py-9 group flex items-start md:items-center justify-between gap-6 cursor-pointer"
+                onClick={() => setOpenId(openId === service.id ? null : service.id)}
               >
-                <div className="absolute top-6 right-6 text-gold/20 font-serif text-5xl font-bold transition-colors group-hover:text-gold/40">
-                  {service.number}
+                <div className="flex items-start md:items-center gap-6 md:gap-10 flex-1">
+                  <span className="font-heading text-[10px] tracking-[0.2em] text-body/50 shrink-0 mt-1 md:mt-0 w-6">{service.number || `0${i + 1}`}</span>
+                  <h3 className="font-serif text-[clamp(22px,3vw,38px)] text-champagne group-hover:text-gold transition-colors duration-300 leading-tight">
+                    {service.title}
+                  </h3>
                 </div>
-                <div className="mb-6 h-32 overflow-hidden rounded-sm">
-                  <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60 group-hover:opacity-100" />
+                <div className={`shrink-0 w-8 h-8 border border-border-dark flex items-center justify-center text-gold transition-transform duration-300 ${openId === service.id ? 'rotate-45' : ''}`}>
+                  <span className="text-lg leading-none">+</span>
                 </div>
-                <h3 className="text-2xl mb-4">{service.title}</h3>
-                <p className="mb-8 min-h-[60px]">{service.description}</p>
-                <a href="#contact" className="inline-flex items-center text-gold font-heading uppercase text-xs tracking-wider font-bold hover:text-champagne transition-colors">
-                  Learn more <ArrowRight size={14} className="ml-2" />
-                </a>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
+              </button>
 
-const Process = () => {
-  return (
-    <section className="relative py-32 overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <img src="/images/process-bg.jpg" alt="Process" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-obsidian/85"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6">
-        <div className="text-center mb-20">
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">How It Works</span>
-          <h2 className="text-4xl md:text-5xl">Simple. Fast. Effective.</h2>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-12 relative">
-          <div className="hidden md:block absolute top-12 left-[15%] right-[15%] h-[1px] bg-gold/20 z-0"></div>
-          
-          {[
-            { num: '01', title: 'Discovery Call', desc: '30 min, free, no obligation' },
-            { num: '02', title: 'Strategy & Build', desc: 'Clear plan, fast delivery' },
-            { num: '03', title: 'Launch & Scale', desc: 'Go live, optimise, grow' }
-          ].map((step, i) => (
-            <div key={i} className="relative z-10 flex flex-col items-center text-center">
-              <div className="w-24 h-24 rounded-full bg-panel border border-gold/30 flex items-center justify-center mb-8 relative overflow-hidden group">
-                <span className="font-serif text-5xl text-gold/30 group-hover:text-gold transition-colors">{step.num}</span>
-              </div>
-              <h3 className="text-2xl mb-2">{step.title}</h3>
-              <p className="text-body">{step.desc}</p>
-            </div>
+              <AnimatePresence>
+                {openId === service.id && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pb-9 pl-12 md:pl-16 grid md:grid-cols-2 gap-8 items-end">
+                      <p className="text-body leading-relaxed">{service.description}</p>
+                      <div className="flex md:justify-end">
+                        <a href="#contact" className="inline-flex items-center gap-2 font-heading text-[11px] tracking-[0.18em] uppercase text-gold border-b border-gold/30 pb-0.5 hover:border-gold transition-colors">
+                          Enquire about this <ArrowUpRight size={12} />
+                        </a>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </FadeIn>
           ))}
         </div>
       </div>
@@ -252,161 +321,177 @@ const Process = () => {
   );
 };
 
-const Stats = () => {
-  return (
-    <section className="relative py-24 border-y border-border-dark">
-      <div className="absolute inset-0 z-0">
-        <img src="/images/results-dashboard.jpg" alt="Dashboard" className="w-full h-full object-cover grayscale opacity-20" />
-        <div className="absolute inset-0 bg-obsidian/90"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
-        {[
-          { num: '15+', label: 'Projects Delivered' },
-          { num: '3', label: 'Core Services' },
-          { num: 'EU & UK', label: 'Clients' },
-          { num: '100%', label: 'Satisfaction' }
-        ].map((stat, i) => (
-          <div key={i}>
-            <div className="font-serif text-5xl md:text-6xl text-gold mb-2">{stat.num}</div>
-            <div className="font-heading text-xs tracking-widest text-champagne uppercase">{stat.label}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-};
+// ─── Process ─────────────────────────────────────────────────────────────────
+const Process = () => {
+  const steps = [
+    { num: '01', title: 'Discovery Call', desc: '30 minutes. Free. We ask hard questions to understand what you actually need.' },
+    { num: '02', title: 'Strategy & Build', desc: 'A clear plan, a fixed timeline, and a team that executes without hand-holding.' },
+    { num: '03', title: 'Launch & Scale', desc: 'Go live. Measure everything. Optimise without stopping.' },
+  ];
 
-const CTA = () => {
   return (
-    <section className="relative py-32 text-center">
-      <div className="absolute inset-0 z-0">
-        <img src="/images/cta-bg.jpg" alt="CTA Background" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-obsidian/80"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-3xl mx-auto px-6">
-        <h2 className="text-4xl md:text-[48px] leading-tight mb-6">Ready to grow your business?</h2>
-        <p className="text-xl mb-10 text-body">Book a free 30-minute discovery call. No commitment.</p>
-        <a href="#contact" className="inline-block px-10 py-5 bg-gold text-obsidian font-heading font-bold text-sm tracking-wider uppercase hover:bg-champagne transition-colors duration-300 mb-6">
-          Book a Free Call →
-        </a>
-        <div>
-          <a href="mailto:hello@monetiq.agency" className="text-gold text-sm hover:text-champagne transition-colors">hello@monetiq.agency</a>
+    <section className="py-28 md:py-40 border-b border-border-dark bg-panel">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12">
+        <div className="flex items-center gap-4 mb-16 md:mb-24">
+          <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">03 — Process</span>
+          <div className="h-px flex-1 bg-border-dark max-w-[120px]"></div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-border-dark">
+          {steps.map((step, i) => (
+            <FadeIn key={i} delay={i * 0.1} className="py-10 md:py-0 md:px-12 first:md:pl-0 last:md:pr-0">
+              <div className="font-serif text-[80px] md:text-[100px] leading-none text-gold/10 mb-6 select-none">{step.num}</div>
+              <h3 className="font-serif text-2xl md:text-3xl text-champagne mb-4">{step.title}</h3>
+              <p className="text-body leading-relaxed text-sm md:text-base">{step.desc}</p>
+            </FadeIn>
+          ))}
         </div>
       </div>
     </section>
   );
 };
 
+// ─── Pricing ─────────────────────────────────────────────────────────────────
 const Pricing = () => {
   const [pricing, setPricing] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/pricing')
       .then(res => res.json())
-      .then(data => {
-        setPricing(data);
-        setLoading(false);
-      });
+      .then(data => setPricing(data));
   }, []);
 
+  const fallback = [
+    { id: 1, title: 'Starter', price: 'From €800', type: 'one-off', features: ['5-page website', 'Mobile-first design', 'Basic SEO setup', '2 rounds of revisions'], featured: false },
+    { id: 2, title: 'Growth', price: 'From €1,500', type: 'one-off + retainer', features: ['10-page website', 'Ad campaign setup', 'Monthly reporting', 'Dedicated account manager', 'Priority support'], featured: true },
+    { id: 3, title: 'Scale', price: 'Custom', type: 'retainer', features: ['Full-stack digital presence', 'Ads management', 'SEO & content strategy', 'Brand identity', 'Quarterly strategy sessions'], featured: false },
+  ];
+
+  const list = pricing.length ? pricing : fallback;
+
   return (
-    <section id="pricing" className="py-24 md:py-32 bg-obsidian border-t border-border-dark">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">Pricing</span>
-          <h2 className="text-4xl md:text-5xl">Transparent. No hidden fees.</h2>
+    <section id="pricing" className="py-28 md:py-40 border-b border-border-dark">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12">
+        <div className="flex items-start justify-between mb-16 md:mb-24 flex-col md:flex-row gap-8">
+          <div className="flex items-center gap-4">
+            <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">04 — Pricing</span>
+            <div className="h-px bg-border-dark w-[120px]"></div>
+          </div>
+          <p className="font-heading text-[11px] tracking-[0.1em] uppercase text-body max-w-xs md:text-right leading-relaxed">
+            Transparent pricing. No hidden retainers. No surprises.
+          </p>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center"><div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin"></div></div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {pricing.map((plan) => (
-              <motion.div 
-                key={plan.id}
-                whileHover={{ y: -6 }}
-                className={`bg-panel p-8 relative flex flex-col transition-all duration-300 ${plan.featured ? 'border border-gold box-glow' : 'border border-border-dark'}`}
-              >
-                {plan.featured && (
-                  <div className="absolute top-0 right-0 bg-gold text-obsidian text-[10px] font-bold uppercase tracking-widest px-3 py-1">
-                    {plan.id === 2 ? 'Featured' : 'Best Value'}
-                  </div>
-                )}
-                <h3 className="text-2xl mb-2">{plan.title}</h3>
-                <div className="mb-6 pb-6 border-b border-border-dark">
-                  <span className="text-champagne text-xl">{plan.price}</span>
-                  {plan.type && <span className="text-sm ml-2">{plan.type}</span>}
-                </div>
-                <ul className="space-y-4 mb-8 flex-grow">
-                  {plan.features.map((feature: string, i: number) => (
-                    <li key={i} className="flex items-start text-sm">
-                      <span className="text-gold mr-3 mt-1">✦</span>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a href="#contact" className={`text-center py-3 font-heading text-xs tracking-wider uppercase font-bold transition-colors ${plan.featured ? 'bg-gold text-obsidian hover:bg-champagne' : 'border border-gold text-gold hover:bg-gold hover:text-obsidian'}`}>
-                  Select Plan
-                </a>
-              </motion.div>
-            ))}
-          </div>
-        )}
+        <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-border-dark">
+          {list.map((plan, i) => (
+            <FadeIn key={plan.id} delay={i * 0.1}
+              className={`py-10 md:py-0 md:px-12 first:md:pl-0 last:md:pr-0 flex flex-col gap-8 ${plan.featured ? 'relative' : ''}`}
+            >
+              {plan.featured && (
+                <div className="absolute top-0 md:-top-px left-0 md:left-12 h-[2px] w-20 bg-gold"></div>
+              )}
+              <div>
+                <div className="font-heading text-[10px] tracking-[0.2em] uppercase text-body mb-4">{plan.title}</div>
+                <div className="font-serif text-4xl md:text-5xl text-champagne leading-none">{plan.price}</div>
+                {plan.type && <div className="font-heading text-[10px] tracking-widest uppercase text-gold/60 mt-2">{plan.type}</div>}
+              </div>
+
+              <ul className="space-y-3 flex-1">
+                {plan.features.map((f: string, j: number) => (
+                  <li key={j} className="flex items-start gap-3 text-sm text-body">
+                    <span className="text-gold mt-0.5 shrink-0">—</span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+
+              <a href="#contact"
+                className={`inline-flex items-center gap-2 font-heading text-[11px] tracking-[0.18em] uppercase transition-colors self-start ${plan.featured ? 'text-gold border-b border-gold pb-0.5 hover:border-champagne hover:text-champagne' : 'text-body border-b border-border-dark pb-0.5 hover:text-champagne hover:border-champagne'}`}>
+                Get started <ArrowUpRight size={12} />
+              </a>
+            </FadeIn>
+          ))}
+        </div>
       </div>
     </section>
   );
 };
 
+// ─── Team ─────────────────────────────────────────────────────────────────────
 const Team = () => {
   const [team, setTeam] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/team')
       .then(res => res.json())
-      .then(data => {
-        setTeam(data);
-        setLoading(false);
-      });
+      .then(data => setTeam(data));
   }, []);
 
+  const fallback = [
+    { id: 1, name: 'Adnan H.', role: 'Founder & Creative Director', image: '/images/hero-bg.jpg', bio: 'Architect of the agency. Oversees every project from discovery to delivery.' },
+    { id: 2, name: 'Lejla K.', role: 'Performance Marketing Lead', image: '/images/about-team.jpg', bio: 'Runs paid acquisition. Meta and Google certified, ruthlessly data-driven.' },
+    { id: 3, name: 'Emir S.', role: 'Web Developer', image: '/images/process-bg.jpg', bio: 'Builds fast, accessible, and conversion-optimised websites from scratch.' },
+  ];
+
+  const list = team.length ? team : fallback;
+
   return (
-    <section id="team" className="py-24 md:py-32 bg-panel">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">The Team</span>
-          <h2 className="text-4xl md:text-5xl">Meet Monetiq</h2>
+    <section id="team" className="py-28 md:py-40 border-b border-border-dark bg-panel">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12">
+        <div className="flex items-center gap-4 mb-16 md:mb-24">
+          <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">05 — Team</span>
+          <div className="h-px flex-1 bg-border-dark max-w-[120px]"></div>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center"><div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin"></div></div>
-        ) : (
-          <div className="grid md:grid-cols-3 gap-8">
-            {team.map((member) => (
-              <motion.div 
-                key={member.id}
-                whileHover={{ y: -6 }}
-                className="group cursor-pointer"
-              >
-                <div className="mb-6 overflow-hidden relative">
-                  <div className="absolute inset-0 bg-gold/0 group-hover:bg-gold/10 transition-colors duration-500 z-10"></div>
-                  <img src={member.image} alt={member.name} className="w-full aspect-[4/5] object-cover group-hover:scale-105 transition-all duration-700" />
-                </div>
-                <h3 className="text-2xl mb-1">{member.name}</h3>
-                <div className="text-gold font-heading text-xs tracking-widest uppercase mb-4">{member.role}</div>
-                <p className="text-sm">{member.bio}</p>
-              </motion.div>
-            ))}
-          </div>
-        )}
+        <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-border-dark">
+          {list.map((member, i) => (
+            <FadeIn key={member.id} delay={i * 0.1} className="py-10 md:py-0 md:px-12 first:md:pl-0 last:md:pr-0">
+              <div className="overflow-hidden mb-8 aspect-[4/5] bg-panel relative group">
+                <img src={member.image} alt={member.name}
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" />
+                <div className="absolute inset-0 bg-obsidian/30 group-hover:bg-obsidian/10 transition-colors duration-500"></div>
+              </div>
+              <div className="font-heading text-[10px] tracking-[0.2em] uppercase text-gold mb-2">{member.role}</div>
+              <h3 className="font-serif text-2xl md:text-3xl text-champagne mb-4">{member.name}</h3>
+              <p className="text-body text-sm leading-relaxed">{member.bio}</p>
+            </FadeIn>
+          ))}
+        </div>
       </div>
     </section>
   );
 };
 
+// ─── CTA Banner ───────────────────────────────────────────────────────────────
+const CTABanner = () => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-100px' });
+
+  return (
+    <section ref={ref} className="border-b border-border-dark overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ duration: 0.6 }}
+        className="max-w-[1400px] mx-auto px-8 md:px-12 py-20 md:py-32 flex flex-col md:flex-row items-start md:items-end justify-between gap-10"
+      >
+        <h2 className="font-serif text-[clamp(40px,6vw,84px)] leading-[0.95] tracking-[-0.02em] text-champagne max-w-3xl">
+          Ready to grow<br />
+          <span className="italic text-gold">your business?</span>
+        </h2>
+        <div className="flex flex-col items-start md:items-end gap-4 shrink-0">
+          <a href="#contact"
+            className="inline-flex items-center gap-3 font-heading text-[11px] tracking-[0.2em] uppercase bg-gold text-obsidian px-7 py-4 hover:bg-champagne transition-colors duration-300 font-bold">
+            Book a Free Call <ArrowUpRight size={13} />
+          </a>
+          <a href="mailto:hello@monetiq.agency" className="font-heading text-[11px] tracking-[0.1em] text-body hover:text-champagne transition-colors">
+            hello@monetiq.agency
+          </a>
+        </div>
+      </motion.div>
+    </section>
+  );
+};
+
+// ─── Contact ──────────────────────────────────────────────────────────────────
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', service: 'Web Design', message: '' });
   const [status, setStatus] = useState('');
@@ -423,90 +508,87 @@ const Contact = () => {
       if (res.ok) {
         setStatus('success');
         setFormData({ name: '', email: '', service: 'Web Design', message: '' });
-        setTimeout(() => setStatus(''), 5000);
+        setTimeout(() => setStatus(''), 6000);
       } else {
         setStatus('error');
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
     }
   };
 
   return (
-    <section id="contact" className="border-t border-border-dark">
-      <div className="grid md:grid-cols-2 min-h-[800px]">
-        <div className="py-24 md:py-32 px-6 md:px-16 lg:px-24 bg-obsidian flex flex-col justify-center">
-          <span className="text-gold font-heading font-bold text-[12px] tracking-[0.2em] uppercase mb-4 block">Contact</span>
-          <h2 className="text-4xl md:text-5xl mb-12">Let's Work Together</h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <input type="text" placeholder="Your Name" required className="w-full bg-panel border border-border-dark px-4 py-4 focus:outline-none focus:border-gold transition-colors text-champagne"
-                value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-            </div>
-            <div>
-              <input type="email" placeholder="Email Address" required className="w-full bg-panel border border-border-dark px-4 py-4 focus:outline-none focus:border-gold transition-colors text-champagne"
-                value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
-            </div>
-            <div>
-              <select className="w-full bg-panel border border-border-dark px-4 py-4 focus:outline-none focus:border-gold transition-colors text-champagne appearance-none"
-                value={formData.service} onChange={e => setFormData({...formData, service: e.target.value})}>
-                <option>Web Design</option>
-                <option>Meta Ads</option>
-                <option>Google Ads</option>
-                <option>SEO</option>
-                <option>Brand Identity</option>
-                <option>Ad Creatives</option>
-                <option>Other / Custom</option>
-              </select>
-            </div>
-            <div>
-              <textarea placeholder="Tell us about your project" required rows={4} className="w-full bg-panel border border-border-dark px-4 py-4 focus:outline-none focus:border-gold transition-colors text-champagne resize-none"
-                value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})}></textarea>
-            </div>
-            <button type="submit" disabled={status === 'sending'} className="w-full py-4 bg-gold text-obsidian font-heading font-bold text-sm tracking-wider uppercase hover:bg-champagne transition-colors disabled:opacity-50">
-              {status === 'sending' ? 'Sending...' : 'Send Message →'}
-            </button>
-            {status === 'success' && <p className="text-green-500 text-sm mt-2">Message sent successfully. We'll be in touch soon.</p>}
-            {status === 'error' && <p className="text-red-500 text-sm mt-2">Failed to send. Please try again or email us directly.</p>}
-          </form>
+    <section id="contact" className="border-b border-border-dark">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12 py-28 md:py-40">
+        <div className="flex items-center gap-4 mb-16 md:mb-24">
+          <span className="font-heading text-[10px] tracking-[0.3em] uppercase text-gold">06 — Contact</span>
+          <div className="h-px flex-1 bg-border-dark max-w-[120px]"></div>
         </div>
-        
-        <div className="relative py-24 md:py-32 px-6 md:px-16 lg:px-24 flex flex-col justify-center">
-          <div className="absolute inset-0 z-0">
-            <img src="/images/contact-bg.jpg" alt="Office" className="w-full h-full object-cover grayscale opacity-30" />
-            <div className="absolute inset-0 bg-obsidian/80"></div>
+
+        <div className="grid md:grid-cols-12 gap-12 md:gap-0">
+          {/* Left — form */}
+          <div className="md:col-span-7 md:pr-16">
+            <h2 className="font-serif text-[clamp(32px,4vw,56px)] text-champagne mb-12 leading-tight">
+              Let&apos;s work<br /><span className="italic text-gold">together.</span>
+            </h2>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid sm:grid-cols-2 gap-5">
+                <input type="text" placeholder="Your Name" required
+                  className="bg-transparent border border-border-dark px-5 py-4 text-champagne placeholder-body/50 focus:outline-none focus:border-gold transition-colors text-sm w-full"
+                  value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                <input type="email" placeholder="Email Address" required
+                  className="bg-transparent border border-border-dark px-5 py-4 text-champagne placeholder-body/50 focus:outline-none focus:border-gold transition-colors text-sm w-full"
+                  value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
+              </div>
+              <select className="w-full bg-transparent border border-border-dark px-5 py-4 text-champagne focus:outline-none focus:border-gold transition-colors text-sm appearance-none"
+                value={formData.service} onChange={e => setFormData({ ...formData, service: e.target.value })}>
+                {['Web Design', 'Meta Ads', 'Google Ads', 'SEO', 'Brand Identity', 'Ad Creatives', 'Other / Custom'].map(o => (
+                  <option key={o} className="bg-obsidian">{o}</option>
+                ))}
+              </select>
+              <textarea placeholder="Tell us about your project" required rows={5}
+                className="w-full bg-transparent border border-border-dark px-5 py-4 text-champagne placeholder-body/50 focus:outline-none focus:border-gold transition-colors resize-none text-sm"
+                value={formData.message} onChange={e => setFormData({ ...formData, message: e.target.value })}></textarea>
+              <button type="submit" disabled={status === 'sending'}
+                className="w-full py-4 bg-gold text-obsidian font-heading font-bold text-[11px] tracking-[0.2em] uppercase hover:bg-champagne transition-colors disabled:opacity-50 flex items-center justify-center gap-3">
+                {status === 'sending' ? 'Sending…' : <>Send Message <ArrowUpRight size={13} /></>}
+              </button>
+              {status === 'success' && <p className="text-[11px] tracking-wider uppercase font-heading text-gold/80">Message sent. We&apos;ll be in touch within 24 hours.</p>}
+              {status === 'error' && <p className="text-[11px] tracking-wider uppercase font-heading text-red-400">Something went wrong. Email us directly.</p>}
+            </form>
           </div>
-          
-          <div className="relative z-10 space-y-12">
-            <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-full border border-gold flex items-center justify-center shrink-0 text-gold">
-                <MapPin size={20} />
+
+          {/* Right — contact info */}
+          <div className="md:col-span-5 md:pl-16 md:border-l border-border-dark flex flex-col justify-between gap-10 pt-4">
+            <div className="space-y-10">
+              <div>
+                <div className="font-heading text-[10px] tracking-[0.3em] uppercase text-body mb-3">Location</div>
+                <p className="text-champagne">Čengić Vila, Sarajevo<br />Bosnia & Herzegovina</p>
               </div>
               <div>
-                <h4 className="text-champagne font-heading font-bold uppercase tracking-widest text-xs mb-2">Location</h4>
-                <p className="text-lg">Čengić Vila, Sarajevo<br/>Bosnia & Herzegovina</p>
+                <div className="font-heading text-[10px] tracking-[0.3em] uppercase text-body mb-3">Email</div>
+                <a href="mailto:hello@monetiq.agency" className="text-champagne hover:text-gold transition-colors">hello@monetiq.agency</a>
+              </div>
+              <div>
+                <div className="font-heading text-[10px] tracking-[0.3em] uppercase text-body mb-3">Response time</div>
+                <p className="text-champagne">Within 24 hours</p>
+              </div>
+              <div>
+                <div className="font-heading text-[10px] tracking-[0.3em] uppercase text-body mb-3">Follow</div>
+                <div className="flex gap-4">
+                  <a href="#" aria-label="Instagram" className="font-heading text-[10px] tracking-[0.18em] uppercase text-gold hover:text-champagne transition-colors flex items-center gap-1.5">
+                    <Instagram size={13} /> Instagram
+                  </a>
+                  <a href="#" aria-label="LinkedIn" className="font-heading text-[10px] tracking-[0.18em] uppercase text-gold hover:text-champagne transition-colors flex items-center gap-1.5">
+                    <Linkedin size={13} /> LinkedIn
+                  </a>
+                </div>
               </div>
             </div>
-            
-            <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-full border border-gold flex items-center justify-center shrink-0 text-gold">
-                <Mail size={20} />
-              </div>
-              <div>
-                <h4 className="text-champagne font-heading font-bold uppercase tracking-widest text-xs mb-2">Email</h4>
-                <a href="mailto:hello@monetiq.agency" className="text-lg hover:text-gold transition-colors">hello@monetiq.agency</a>
-              </div>
-            </div>
-            
-            <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-full border border-gold flex items-center justify-center shrink-0 text-gold">
-                <Clock size={20} />
-              </div>
-              <div>
-                <h4 className="text-champagne font-heading font-bold uppercase tracking-widest text-xs mb-2">Response Time</h4>
-                <p className="text-lg">Within 24 hours</p>
-              </div>
+
+            <div className="hidden md:block">
+              <MapPin size={16} className="text-gold/30 mb-2" />
+              <p className="text-body text-xs leading-relaxed">Sarajevo, capital of Bosnia & Herzegovina.<br />Working remotely across the EU and UK.</p>
             </div>
           </div>
         </div>
@@ -515,49 +597,34 @@ const Contact = () => {
   );
 };
 
+// ─── Footer ───────────────────────────────────────────────────────────────────
 const Footer = () => {
   return (
-    <footer className="bg-obsidian border-t border-border-dark pt-20">
-      <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 mb-16">
-        <div>
-          <a href="#" className="flex items-center gap-0.5 mb-6 inline-block">
-            <span className="font-serif font-bold text-[32px] text-champagne leading-none">monet</span>
-            <span className="font-serif font-bold text-[32px] text-gold leading-none">iq</span>
-          </a>
-          <p className="mb-8 max-w-sm">A premium digital agency delivering high-end web design and performance marketing.</p>
-          <a href="#contact" className="inline-block px-6 py-3 border border-gold text-gold font-heading font-semibold text-[11px] tracking-wider uppercase hover:bg-gold hover:text-obsidian transition-all duration-300">
-            Book a Free Call
-          </a>
-        </div>
-        
-        <div>
-          <h4 className="text-champagne font-heading font-bold uppercase tracking-widest text-xs mb-6">Contact</h4>
-          <p className="mb-2">Čengić Vila, Sarajevo</p>
-          <p className="mb-6">Bosnia & Herzegovina</p>
-          <a href="mailto:hello@monetiq.agency" className="block text-gold hover:text-champagne transition-colors mb-6">hello@monetiq.agency</a>
-          <div className="flex gap-4">
-            <a href="#" className="w-10 h-10 rounded-full border border-border-dark flex items-center justify-center text-gold hover:border-gold transition-colors"><Instagram size={18} /></a>
-            <a href="#" className="w-10 h-10 rounded-full border border-border-dark flex items-center justify-center text-gold hover:border-gold transition-colors"><Linkedin size={18} /></a>
-          </div>
-        </div>
-        
-        <div>
-          <h4 className="text-champagne font-heading font-bold uppercase tracking-widest text-xs mb-6">Services</h4>
-          <ul className="space-y-3">
-            {['Web Design', 'Meta Ads', 'Google Ads', 'SEO', 'Brand Identity', 'Ad Creatives'].map(s => (
-              <li key={s}><a href="#services" className="hover:text-gold transition-colors">{s}</a></li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      
-      <div className="bg-panel py-6 border-t border-border-dark text-center">
-        <p className="text-xs tracking-wider">© 2026 Monetiq Digital Agency · Sarajevo, Bosnia & Herzegovina</p>
+    <footer className="bg-panel">
+      <div className="max-w-[1400px] mx-auto px-8 md:px-12 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <a href="#" className="flex items-center gap-0">
+          <span className="font-serif font-bold text-[22px] text-champagne leading-none">monet</span>
+          <span className="font-serif font-bold text-[22px] text-gold leading-none">iq</span>
+        </a>
+
+        <nav className="flex flex-wrap gap-6 md:gap-10">
+          {['About', 'Services', 'Pricing', 'Team', 'Contact'].map(link => (
+            <a key={link} href={`#${link.toLowerCase()}`}
+              className="font-heading text-[10px] tracking-[0.2em] uppercase text-body hover:text-champagne transition-colors">
+              {link}
+            </a>
+          ))}
+        </nav>
+
+        <p className="font-heading text-[10px] tracking-[0.1em] text-body/50">
+          © 2026 Monetiq · Sarajevo
+        </p>
       </div>
     </footer>
   );
 };
 
+// ─── App ──────────────────────────────────────────────────────────────────────
 function App() {
   return (
     <div className="min-h-screen bg-obsidian">
@@ -567,10 +634,9 @@ function App() {
       <About />
       <Services />
       <Process />
-      <Stats />
-      <CTA />
       <Pricing />
       <Team />
+      <CTABanner />
       <Contact />
       <Footer />
     </div>
